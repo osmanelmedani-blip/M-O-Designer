@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1F3A">
+  <title>فريق العمل والصلاحيات — الميزان</title>
+  <link rel="manifest" href="../../manifest.json">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-deep': '#0B1F3A',
+        'navy-royal': '#163A6B',
+        'navy-cobalt': '#2563EB',
+        'ice-bg': '#F4F7FB',
+        'gold-accent': '#D97706',
+        'gold-container': '#FEF3C7',
+        'on-gold-container': '#78350F',
+        'primary': '#0B1F3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DBEAFE',
+        'on-primary-container': '#0B1F3A',
+        'secondary': '#163A6B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0E7FF',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#904D00',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'success': '#065F46',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'background': '#F4F7FB',
+        'on-background': '#0F172A',
+        'surface': '#F4F7FB',
+        'on-surface': '#0F172A',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EEF2F7',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Tajawal"', 'sans-serif'],
+        'label': ['"Tajawal"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script>// Al-Mizan (الميزان) Shared State, Multi-Company, Google Auth & RBAC Team Store
+(function (global) {
+  const STORAGE_KEY = 'almizan_app_state_v2';
+  const POCKETBASE_URL = ''; // اختياري: رابط خادم PocketBase للمزامنة السحابية، أو اتركه فارغاً للعمل المحلي الفوري (IndexedDB + LocalStorage)
+
+  const ROLE_PERMISSIONS = {
+    'مدير عام': ['invoices', 'expenses', 'credit', 'products', 'accounts', 'journal', 'employees', 'projects', 'reports', 'team'],
+    'مدير': ['invoices', 'expenses', 'credit', 'products', 'accounts', 'journal', 'employees', 'projects', 'reports'],
+    'محاسب': ['invoices', 'expenses', 'credit', 'accounts', 'journal', 'reports'],
+    'مراجع': ['accounts', 'journal', 'reports'],
+    'أمين صندوق': ['invoices', 'expenses', 'credit'],
+    'أمين مخزن': ['products', 'invoices']
+  };
+
+  function safeRead() {
+    try {
+      const raw = global.localStorage ? global.localStorage.getItem(STORAGE_KEY) : null;
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeWrite(state) {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    } catch (e) {}
+  }
+
+  const defaultState = {
+    user: {
+      email: 'admin@almizan.app',
+      name: 'أحمد المنصور',
+      role: 'مدير عام',
+      employeeId: 'GM-001',
+      authProvider: 'email',
+      permissions: ROLE_PERMISSIONS['مدير عام']
+    },
+    activeCompanyId: 'comp_1',
+    companies: [
+      { id: 'comp_1', name: 'مؤسسة الأفق للتجارة العامة', currency: 'SAR', targetBudget: 85000, initialCapital: 250000 },
+      { id: 'comp_2', name: 'شركة النيل للخدمات اللوجستية', currency: 'SDG', targetBudget: 4500000, initialCapital: 12000000 }
+    ],
+    teamMembers: [
+      { id: 'tm_1', companyId: 'comp_1', name: 'أحمد المنصور', role: 'مدير عام', employeeId: 'GM-001', password: 'gm@2026', permissions: ROLE_PERMISSIONS['مدير عام'], active: true },
+      { id: 'tm_2', companyId: 'comp_1', name: 'خالد العتيبي', role: 'محاسب', employeeId: 'EMP-1002', password: 'acc@1002', permissions: ROLE_PERMISSIONS['محاسب'], active: true },
+      { id: 'tm_3', companyId: 'comp_1', name: 'سارة القحطاني', role: 'مراجع', employeeId: 'EMP-1003', password: 'aud@1003', permissions: ROLE_PERMISSIONS['مراجع'], active: true },
+      { id: 'tm_4', companyId: 'comp_1', name: 'يوسف الحربي', role: 'أمين مخزن', employeeId: 'EMP-1004', password: 'inv@1004', permissions: ROLE_PERMISSIONS['أمين مخزن'], active: true },
+      { id: 'tm_5', companyId: 'comp_1', name: 'عمر الدوسري', role: 'أمين صندوق', employeeId: 'EMP-1005', password: 'csh@1005', permissions: ROLE_PERMISSIONS['أمين صندوق'], active: true }
+    ],
+    invoices: [
+      { id: 'inv_1', companyId: 'comp_1', customer: 'شركة الرواد للمقاولات', date: '2026-12-12', item: 'توريد أجهزة شبكات وخوادم', qty: 4, price: 8500, total: 34000, status: 'مدفوعة' },
+      { id: 'inv_2', companyId: 'comp_1', customer: 'مجموعة المدار الحديثة', date: '2026-12-10', item: 'عقود صيانة سنوية', qty: 2, price: 14200, total: 28400, status: 'مدفوعة' },
+      { id: 'inv_3', companyId: 'comp_1', customer: 'متاجر النخبة', date: '2026-12-08', item: 'أنظمة نقاط بيع متكاملة', qty: 6, price: 4250, total: 25500, status: 'آجلة' },
+      { id: 'inv_4', companyId: 'comp_2', customer: 'شركة الوادي الزراعية', date: '2026-12-11', item: 'نقل وشحن بضائع مبردة', qty: 3, price: 650000, total: 1950000, status: 'مدفوعة' }
+    ],
+    expenses: [
+      { id: 'exp_1', companyId: 'comp_1', title: 'إيجار المقر الرئيسي - ديسمبر', category: 'إيجارات', date: '2026-12-01', amount: 12000 },
+      { id: 'exp_2', companyId: 'comp_1', title: 'رواتب الفريق الإداري والفني', category: 'رواتب وأجور', date: '2026-12-05', amount: 24500 },
+      { id: 'exp_3', companyId: 'comp_1', title: 'شحن وتوصيل طلبات العملاء', category: 'نقل ومواصلات', date: '2026-12-09', amount: 3400 },
+      { id: 'exp_4', companyId: 'comp_1', title: 'مشتريات مستلزمات تشغيلية', category: 'مشتريات ومواد', date: '2026-12-11', amount: 6800 },
+      { id: 'exp_5', companyId: 'comp_2', title: 'صيانة أسطول النقل', category: 'تشغيلي', date: '2026-12-07', amount: 420000 }
+    ],
+    creditSales: [
+      { id: 'cs_1', companyId: 'comp_1', customer: 'متاجر النخبة', phone: '0504819203', total: 25500, paid: 11000, dueDate: '2026-12-30' },
+      { id: 'cs_2', companyId: 'comp_1', customer: 'مؤسسة البناء الذكي', phone: '0559182734', total: 18000, paid: 6000, dueDate: '2027-01-15' },
+      { id: 'cs_3', companyId: 'comp_2', customer: 'سوق الخرطوم المركزي', phone: '0912345678', total: 1200000, paid: 450000, dueDate: '2027-01-10' }
+    ],
+    products: [
+      { id: 'prd_1', companyId: 'comp_1', name: 'جهاز نقاط بيع ذكي V3', sku: 'POS-301', cost: 1850, sell: 2600, qty: 24 },
+      { id: 'prd_2', companyId: 'comp_1', name: 'طابعة فواتير حرارية 80مم', sku: 'PRT-108', cost: 420, sell: 650, qty: 4 },
+      { id: 'prd_3', companyId: 'comp_1', name: 'قارئ باركود لاسلكي', sku: 'SCN-204', cost: 290, sell: 480, qty: 32 },
+      { id: 'prd_4', companyId: 'comp_2', name: 'حاوية تبريد متنقلة', sku: 'LOG-501', cost: 320000, sell: 450000, qty: 8 }
+    ],
+    accounts: [
+      { id: 'acc_1', companyId: 'comp_1', code: '1101', name: 'الصندوق الرئيسي', type: 'Asset', opening: 85000 },
+      { id: 'acc_2', companyId: 'comp_1', code: '1102', name: 'البنك الأهلي التجاري', type: 'Asset', opening: 145000 },
+      { id: 'acc_3', companyId: 'comp_1', code: '2101', name: 'الموردون والدائنون', type: 'Liability', opening: 32000 },
+      { id: 'acc_4', companyId: 'comp_1', code: '3101', name: 'رأس المال', type: 'Equity', opening: 250000 },
+      { id: 'acc_5', companyId: 'comp_1', code: '4101', name: 'إيرادات المبيعات', type: 'Revenue', opening: 0 },
+      { id: 'acc_6', companyId: 'comp_1', code: '5101', name: 'مصروفات التشغيل والرواتب', type: 'Expense', opening: 0 }
+    ],
+    journals: [
+      {
+        id: 'jrn_1', companyId: 'comp_1', entryNo: 'JV-2026-001', date: '2026-12-10',
+        description: 'إثبات مبيعات نقدية وتحصيل بنكي',
+        lines: [
+          { accountCode: '1102', accountName: 'البنك الأهلي التجاري', debit: 28400, credit: 0 },
+          { accountCode: '4101', accountName: 'إيرادات المبيعات', debit: 0, credit: 28400 }
+        ]
+      },
+      {
+        id: 'jrn_2', companyId: 'comp_1', entryNo: 'JV-2026-002', date: '2026-12-05',
+        description: 'صرف رواتب الموظفين لشهر ديسمبر',
+        lines: [
+          { accountCode: '5101', accountName: 'مصروفات التشغيل والرواتب', debit: 24500, credit: 0 },
+          { accountCode: '1102', accountName: 'البنك الأهلي التجاري', debit: 0, credit: 24500 }
+        ]
+      }
+    ],
+    employees: [
+      { id: 'emp_1', companyId: 'comp_1', name: 'خالد العتيبي', job: 'محاسب مالي أول', base: 9500, allowances: 1500, deductions: 300, lastPaid: '2026-12-05' },
+      { id: 'emp_2', companyId: 'comp_1', name: 'سارة القحطاني', job: 'مديرة مبيعات', base: 11000, allowances: 2000, deductions: 0, lastPaid: '2026-12-05' },
+      { id: 'emp_3', companyId: 'comp_1', name: 'يوسف الحربي', job: 'أخصائي مخزون', base: 6200, allowances: 800, deductions: 200, lastPaid: '2026-12-05' }
+    ],
+    projects: [
+      { id: 'prj_1', companyId: 'comp_1', name: 'توسعة فرع المنطقة الشرقية', budget: 90000, spent: 54000, status: 'قيد التنفيذ' },
+      { id: 'prj_2', companyId: 'comp_1', name: 'أتمتة المستودعات والباركود', budget: 45000, spent: 42000, status: 'مكتمل' }
+    ]
+  };
+
+  function getState() {
+    const saved = safeRead();
+    if (saved && Array.isArray(saved.companies) && saved.companies.length > 0) {
+      if (!saved.teamMembers) saved.teamMembers = defaultState.teamMembers;
+      if (!saved.user || !saved.user.permissions) saved.user = defaultState.user;
+      return saved;
+    }
+    safeWrite(defaultState);
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState(next) {
+    safeWrite(next);
+  }
+
+  function hasPermission(permKey) {
+    const st = getState();
+    const perms = (st.user && st.user.permissions) || [];
+    return perms.includes(permKey);
+  }
+
+  function formatMoney(val, currency) {
+    const num = Number(val || 0);
+    return num.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + (currency || 'SAR');
+  }
+
+  function exportBackup() {
+    const data = JSON.stringify(getState(), null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    return URL.createObjectURL(blob);
+  }
+
+  function importBackup(jsonText) {
+    const parsed = JSON.parse(jsonText);
+    if (parsed && Array.isArray(parsed.companies)) {
+      saveState(parsed);
+      return true;
+    }
+    return false;
+  }
+
+  global.AlMizan = {
+    getState,
+    saveState,
+    hasPermission,
+    formatMoney,
+    exportBackup,
+    importBackup,
+    ROLE_PERMISSIONS,
+    POCKETBASE_URL
+  };
+})(window);
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Tajawal:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Executive Navy Curved Header -->
+  <header class="bg-gradient-to-l from-navy-deep to-navy-royal text-on-primary rounded-b-xl px-gutter-md pt-gutter-md pb-gutter-lg shadow-md">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-11 h-11 rounded-md bg-surface-container-lowest flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-7 h-7 text-primary" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 8v32M11 16h26M11 16l-5 12a5 5 0 0 0 10 0l-5-12zm26 0l-5 12a5 5 0 0 0 10 0l-5-12zM16 40h16" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-primary leading-tight">فريق العمل والصلاحيات</h1>
+          <p id="header-company-name" class="font-body text-label-md text-primary-container">مؤسسة الأفق للتجارة العامة</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="../reports/Reports.html" aria-label="التقارير المالية" class="w-10 h-10 rounded-full bg-navy-deep text-on-primary flex items-center justify-center hover:bg-navy-cobalt">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+        </a>
+        <a href="../login/Login.html" aria-label="تسجيل الخروج" class="w-10 h-10 rounded-full bg-navy-deep text-on-primary flex items-center justify-center hover:bg-navy-cobalt">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 px-gutter-md pt-gutter-md pb-24 max-w-5xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+    <!-- GM Access Notice -->
+    <div id="gm-guard-banner" hidden role="alert" class="rounded-lg p-gutter-md bg-gold-container text-on-gold-container flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined">lock</span>
+      <span class="font-headline text-label-lg">إنشاء وتعديل حسابات الموظفين متاح لصلاحية المدير العام فقط.</span>
+    </div>
+
+    <!-- Create Employee Account Form (GM Only) -->
+    <section id="create-member-section" class="bg-surface-container-lowest rounded-xl p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-lg text-on-surface">إنشاء حساب موظف جديد</h2>
+        <span class="px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary-container font-headline text-label-md">صلاحية المدير العام</span>
+      </div>
+
+      <form onsubmit="addTeamMember(event)" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-headline text-label-lg text-on-surface">الاسم الكامل</span>
+            <input id="tm-name" type="text" required placeholder="مثال: فهد السبيعي" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-headline text-label-lg text-on-surface">الدور الوظيفي</span>
+            <select id="tm-role" onchange="applyRolePreset(this.value)" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md">
+              <option value="محاسب">محاسب</option>
+              <option value="مدير">مدير</option>
+              <option value="مراجع">مراجع</option>
+              <option value="أمين صندوق">أمين صندوق</option>
+              <option value="أمين مخزن">أمين مخزن</option>
+              <option value="مدير عام">مدير عام</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-headline text-label-lg text-on-surface">المعرّف الفريد (Employee ID)</span>
+            <div class="flex gap-gutter-xs">
+              <input id="tm-id" type="text" required dir="ltr" value="EMP-1006" class="flex-1 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-2.5 font-mono text-mono-md text-right">
+              <button type="button" onclick="generateEmpId()" class="px-3 rounded-DEFAULT bg-surface-container-low text-primary font-headline text-label-md hover:bg-surface-container">توليد</button>
+            </div>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-headline text-label-lg text-on-surface">كلمة المرور الخاصة بالموظف</span>
+            <input id="tm-pass" type="text" required minlength="4" dir="ltr" value="mizan@1006" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-2.5 font-mono text-mono-md text-right">
+          </label>
+        </div>
+
+        <!-- Granular Permissions Matrix -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-label-lg text-on-surface">الصلاحيات الممنوحة للحساب</span>
+          <div id="perm-checkboxes" class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-xs bg-surface-container-low p-gutter-sm rounded-DEFAULT"></div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-md bg-primary text-on-primary font-headline text-label-lg shadow-sm hover:bg-secondary flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+          <span>إنشاء حساب الموظف وتفعيل الصلاحيات</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Team Directory -->
+    <section class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-lg text-on-surface">أعضاء فريق الشركة</h2>
+        <span id="team-count-badge" class="px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-headline text-label-md tabular-nums">0 أعضاء</span>
+      </div>
+      <div id="team-list" class="flex flex-col gap-gutter-sm"></div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Mobile Navigation -->
+  <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-outline-variant shadow-lg">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 h-16">
+      <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined">home</span>
+        <span class="text-label-md">الرئيسية</span>
+      </a>
+      <a href="../invoices/Invoices.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined">receipt_long</span>
+        <span class="text-label-md">الفواتير</span>
+      </a>
+      <a href="../expenses/Expenses.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined">payments</span>
+        <span class="text-label-md">المصروفات</span>
+      </a>
+      <a href="../credit-sales/CreditSales.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined">schedule</span>
+        <span class="text-label-md">الآجل</span>
+      </a>
+      <a href="../reports/Reports.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined">assessment</span>
+        <span class="text-label-md">التقارير</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const PERM_LABELS = {
+      invoices: 'الفواتير',
+      expenses: 'المصروفات',
+      credit: 'البيع الآجل',
+      products: 'المخزون',
+      accounts: 'الحسابات',
+      journal: 'القيود اليومية',
+      employees: 'الموظفون',
+      projects: 'المشاريع',
+      reports: 'التقارير',
+      team: 'إدارة الفريق'
+    };
+
+    function renderPermCheckboxes(selected) {
+      document.getElementById('perm-checkboxes').innerHTML = Object.entries(PERM_LABELS).map(([key, label]) => `
+        <label class="flex items-center gap-gutter-xs cursor-pointer py-1">
+          <input type="checkbox" name="perm" value="${key}" ${selected.includes(key) ? 'checked' : ''} class="rounded border-outline-variant text-primary focus:ring-navy-cobalt">
+          <span class="font-body text-label-md text-on-surface">${label}</span>
+        </label>
+      `).join('');
+    }
+
+    function applyRolePreset(role) {
+      const preset = (window.AlMizan && window.AlMizan.ROLE_PERMISSIONS[role]) || [];
+      renderPermCheckboxes(preset);
+    }
+
+    function generateEmpId() {
+      const num = Math.floor(1010 + Math.random() * 8900);
+      document.getElementById('tm-id').value = 'EMP-' + num;
+      document.getElementById('tm-pass').value = 'mz@' + num;
+    }
+
+    function renderTeam() {
+      if (!window.AlMizan) return;
+      const st = window.AlMizan.getState();
+      const comp = st.companies.find(c => c.id === st.activeCompanyId) || st.companies[0];
+      document.getElementById('header-company-name').textContent = comp.name;
+
+      const isGM = st.user && st.user.role === 'مدير عام';
+      document.getElementById('gm-guard-banner').hidden = isGM;
+      document.getElementById('create-member-section').hidden = !isGM;
+
+      const members = (st.teamMembers || []).filter(m => m.companyId === comp.id);
+      document.getElementById('team-count-badge').textContent = `${members.length} أعضاء`;
+      const container = document.getElementById('team-list');
+      if (members.length === 0) {
+        container.innerHTML = `<div class="bg-surface-container-lowest rounded-lg p-gutter-lg text-center text-on-surface-variant">لا يوجد أعضاء مسجلون لهذه الشركة بعد.</div>`;
+        return;
+      }
+      container.innerHTML = members.map(m => `
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <div class="flex items-center gap-gutter-xs">
+                <h3 class="font-headline text-title-md text-on-surface">${m.name}</h3>
+                <span class="px-2 py-0.5 rounded-full font-headline text-label-md ${m.role === 'مدير عام' ? 'bg-gold-container text-on-gold-container' : 'bg-primary-container text-on-primary-container'}">${m.role}</span>
+              </div>
+              <p class="font-mono text-mono-md text-on-surface-variant mt-1">ID: <strong class="text-primary">${m.employeeId}</strong> ${isGM ? '• Pass: <span class="text-on-surface">' + m.password + '</span>' : ''}</p>
+            </div>
+            ${isGM && m.role !== 'مدير عام' ? `
+              <button type="button" onclick="removeMember('${m.id}')" aria-label="حذف العضو" class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center hover:bg-error hover:text-on-error">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+              </button>
+            ` : ''}
+          </div>
+          <div class="flex flex-wrap gap-1 pt-gutter-xs border-t border-outline-variant">
+            ${(m.permissions || []).map(p => `<span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-body text-label-md">${PERM_LABELS[p] || p}</span>`).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addTeamMember(e) {
+      e.preventDefault();
+      const st = window.AlMizan.getState();
+      const checkedPerms = Array.from(document.querySelectorAll('#perm-checkboxes input[name="perm"]:checked')).map(el => el.value);
+      st.teamMembers.push({
+        id: 'tm_' + Date.now(),
+        companyId: st.activeCompanyId,
+        name: document.getElementById('tm-name').value.trim(),
+        role: document.getElementById('tm-role').value,
+        employeeId: document.getElementById('tm-id').value.trim(),
+        password: document.getElementById('tm-pass').value.trim(),
+        permissions: checkedPerms,
+        active: true
+      });
+      window.AlMizan.saveState(st);
+      e.target.reset();
+      generateEmpId();
+      applyRolePreset('محاسب');
+      renderTeam();
+    }
+
+    function removeMember(id) {
+      const st = window.AlMizan.getState();
+      st.teamMembers = st.teamMembers.filter(m => m.id !== id);
+      window.AlMizan.saveState(st);
+      renderTeam();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyRolePreset('محاسب');
+      renderTeam();
+    });
+  </script>
+
+
+</body></html>
